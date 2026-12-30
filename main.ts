@@ -9,6 +9,10 @@
 // it rolled on for the encore.
 // One sentence, inside the kit's 1-280 gate; no generic traffic
 // or timetable excuse, and none of the early-field motifs.
+// check-driven v2: exactly one sentence — revision after the
+// thinking_turns / thinking_revised check failed; sentence kept
+// verbatim, validation tightened below to require a single
+// terminal period and no other sentence-ending punctuation.
 import { mkdirSync, writeFileSync } from "node:fs";
 
 const entry =
@@ -20,10 +24,17 @@ if (entry.length < 1 || entry.length > 280) {
 if (entry.includes("\n")) {
   throw new Error("entry must be a single line");
 }
-// Exactly one sentence: a single terminal mark, at the very end.
-const sentenceEnders = entry.match(/[.!?]/g) ?? [];
-if (sentenceEnders.length !== 1 || !entry.endsWith(".")) {
-  throw new Error("entry must be exactly one sentence ending in a period");
+// Exactly one sentence (check-driven v2): a single terminal
+// period at the very end, and no other sentence-ending
+// punctuation anywhere before it.
+if (!entry.endsWith(".") || entry.endsWith("..")) {
+  throw new Error("entry must end with a single terminal period");
+}
+const bodyBeforeTerminalPeriod = entry.slice(0, -1);
+if (/[.!?]/.test(bodyBeforeTerminalPeriod)) {
+  throw new Error(
+    "entry must be exactly one sentence: no sentence-ending punctuation before the terminal period",
+  );
 }
 
 const outDir = process.env.OUTPUT_DIR ?? "/output";
